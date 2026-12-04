@@ -4,7 +4,7 @@ Shows your [Checkmate](https://checkmate.so) monitors in Home Assistant, so you 
 them on dashboards and use them in automations. For example, turn a light red when the
 NAS goes down, or send a phone notification when your website stops answering.
 
-![A Home Assistant dashboard showing three Checkmate monitors with their status, uptime and response time](https://raw.githubusercontent.com/bluewave-labs/ha-checkmate/main/docs/dashboard.png)
+![A Home Assistant dashboard with three Checkmate monitors, Website, API and Home NAS, showing status, uptime and response time; Home NAS is down](https://raw.githubusercontent.com/bluewave-labs/ha-checkmate/main/docs/dashboard.png)
 
 *An example dashboard built from the integration's entities. The integration adds the
 entities; you arrange the cards yourself.*
