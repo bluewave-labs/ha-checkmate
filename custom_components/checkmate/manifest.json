@@ -1,7 +1,12 @@
 {
   "domain": "checkmate",
   "name": "Checkmate",
-  "codeowners": ["@gorkem-bwl"],
+  "categories": [
+    "computers_network.monitoring"
+  ],
+  "codeowners": [
+    "@gorkem-bwl"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/bluewave-labs/ha-checkmate",
   "integration_type": "hub",
