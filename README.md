@@ -24,8 +24,7 @@ delete become unavailable; remove their devices from Home Assistant by hand.
 ## Requirements
 
 - Home Assistant 2026.10 or later.
-- Checkmate 4.2.0 or later, reachable from Home Assistant. API keys first shipped in
-  4.2.0.
+- Checkmate 4.2.0 or later, reachable from Home Assistant.
 - A read-only Checkmate API key.
 
 ## Installation
