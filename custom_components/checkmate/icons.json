@@ -1,0 +1,23 @@
+{
+  "entity": {
+    "sensor": {
+      "status": {
+        "default": "mdi:web",
+        "state": {
+          "up": "mdi:web-check",
+          "down": "mdi:web-off",
+          "paused": "mdi:pause-circle-outline",
+          "initializing": "mdi:progress-clock",
+          "maintenance": "mdi:wrench-clock",
+          "breached": "mdi:alert-circle-outline"
+        }
+      },
+      "response_time": {
+        "default": "mdi:timer-outline"
+      },
+      "uptime": {
+        "default": "mdi:chart-arc"
+      }
+    }
+  }
+}
