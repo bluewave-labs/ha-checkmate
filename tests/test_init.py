@@ -11,7 +11,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry, async_
 
 from custom_components.checkmate.const import DOMAIN, SCAN_INTERVAL
 
-from .conftest import API, MONITORS, WITH_CHECKS, mock_api, monitor
+from .conftest import MONITORS, STATUS, mock_api, monitor
 
 
 async def setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
@@ -33,6 +33,8 @@ async def test_entities(hass: HomeAssistant, aioclient_mock, config_entry: MockC
 
     assert hass.states.get("sensor.nas_status").state == "down"
     assert hass.states.get("binary_sensor.nas_connectivity").state == STATE_OFF
+    # The failed check's 0 ms is not reported as a response time.
+    assert hass.states.get("sensor.nas_response_time").state == STATE_UNKNOWN
 
     # A paused monitor is neither up nor down.
     assert hass.states.get("sensor.backups_status").state == "paused"
@@ -58,11 +60,7 @@ async def test_new_and_deleted_monitors(
     await setup(hass, config_entry)
 
     aioclient_mock.clear_requests()
-    mock_api(
-        aioclient_mock,
-        monitors=[*MONITORS[1:], monitor("m4", "Router")],
-        with_checks={**WITH_CHECKS, "count": 2, "monitors": WITH_CHECKS["monitors"][1:]},
-    )
+    mock_api(aioclient_mock, monitors=[*MONITORS[1:], monitor("m4", "Router")])
     freezer.tick(SCAN_INTERVAL)
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
@@ -83,7 +81,7 @@ async def test_unreachable_during_refresh(
     await setup(hass, config_entry)
 
     aioclient_mock.clear_requests()
-    aioclient_mock.get(f"{API}/monitors/team", status=502)
+    aioclient_mock.get(STATUS, status=502)
     freezer.tick(SCAN_INTERVAL)
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
@@ -101,7 +99,7 @@ async def test_setup_retries_when_unreachable(
     hass: HomeAssistant, aioclient_mock, config_entry: MockConfigEntry
 ) -> None:
     """An unreachable instance at startup is retried later."""
-    aioclient_mock.get(f"{API}/monitors/team", status=503)
+    aioclient_mock.get(STATUS, status=503)
     await setup(hass, config_entry)
     assert config_entry.state is ConfigEntryState.SETUP_RETRY
 
@@ -110,7 +108,7 @@ async def test_rejected_key_starts_reauth(
     hass: HomeAssistant, aioclient_mock, config_entry: MockConfigEntry
 ) -> None:
     """A rejected key stops setup and asks the user for a new one."""
-    aioclient_mock.get(f"{API}/monitors/team", status=401)
+    aioclient_mock.get(STATUS, status=401)
     await setup(hass, config_entry)
 
     assert config_entry.state is ConfigEntryState.SETUP_ERROR

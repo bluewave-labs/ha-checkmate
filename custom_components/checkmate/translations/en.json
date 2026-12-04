@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "description": "Connect Home Assistant to your Checkmate instance. Create an API key in Checkmate and paste it here.",
+        "description": "Connect Home Assistant to your Checkmate instance. In Checkmate, open Settings, then API keys, and create a read-only key.",
         "data": {
           "url": "URL",
           "api_key": "API key",
@@ -10,7 +10,7 @@
         },
         "data_description": {
           "url": "Address of your Checkmate instance, the same one you open in your browser.",
-          "api_key": "API key from your Checkmate instance.",
+          "api_key": "A Checkmate API key. It starts with ckm_.",
           "verify_ssl": "Turn off only for an instance with a self-signed certificate."
         }
       },
@@ -21,20 +21,24 @@
           "api_key": "API key"
         },
         "data_description": {
-          "api_key": "API key from your Checkmate instance."
+          "api_key": "A Checkmate API key. It starts with ckm_."
         }
       }
     },
     "error": {
       "cannot_connect": "Could not connect to Checkmate. Check the URL and that Home Assistant can reach it.",
-      "invalid_auth": "Checkmate rejected the API key.",
+      "invalid_auth": "Checkmate rejected the API key. It may be wrong, expired or deleted.",
       "invalid_url": "Enter the full address of your Checkmate instance, the same one you open in your browser.",
+      "missing_scope": "This API key may not read monitors. Create a read-only key, or give it the monitors:read scope.",
+      "not_api_key": "This is not a Checkmate API key. API keys start with ckm_. Create one in Checkmate under Settings, then API keys.",
       "ssl_error": "The SSL certificate of this Checkmate instance was rejected. Turn off \"Verify SSL certificate\" if it is self-signed.",
-      "unknown": "Unexpected error. Check the Home Assistant logs."
+      "unknown": "Unexpected error. Check the Home Assistant logs.",
+      "unsupported_version": "This Checkmate version has no API keys. Update Checkmate to a version with API keys."
     },
     "abort": {
-      "already_configured": "This Checkmate instance is already set up.",
-      "reauth_successful": "The API key was updated."
+      "already_configured": "This Checkmate team is already set up.",
+      "reauth_successful": "The API key was updated.",
+      "wrong_team": "This API key belongs to a different Checkmate team. Use a key from the team you set up."
     }
   },
   "entity": {

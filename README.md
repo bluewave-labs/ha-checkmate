@@ -19,7 +19,9 @@ delete become unavailable; remove their devices from Home Assistant by hand.
 ## Requirements
 
 - Home Assistant 2026.10 or later.
-- A Checkmate instance that Home Assistant can reach, and an API key for it.
+- A Checkmate instance with API keys (the first release after 4.1.0) that Home Assistant
+  can reach.
+- A read-only Checkmate API key.
 
 ## Installation
 
@@ -34,15 +36,19 @@ enter `bluewave-labs/ha-checkmate`. Install **Checkmate** and restart Home Assis
    **Checkmate**.
 2. Enter the address of your Checkmate instance, for example
    `https://checkmate.example.com`.
-3. Paste an API key from Checkmate.
+3. Paste a Checkmate API key. To create one, open **Settings** > **API keys** in
+   Checkmate, select **Create** and choose **Read-only**. Checkmate shows the key once.
+   It starts with `ckm_`.
 4. Leave **Verify SSL certificate** on, unless your instance uses a self-signed
    certificate.
 
-If Checkmate later rejects the key, Home Assistant asks you for a new one.
+Each Checkmate team can be added once. If Checkmate later rejects the key, for example
+because it was deleted, Home Assistant asks you for a new one from the same team.
 
 ## Data updates
 
-The integration asks Checkmate for the state of every monitor once a minute.
+The integration asks Checkmate for the state of every monitor once a minute, in one
+request to `/api/v1/monitors/team/status`.
 
 ## Development
 
@@ -51,9 +57,6 @@ uv venv --python 3.14 .venv
 uv pip install --python .venv/bin/python -r requirements_test.txt
 .venv/bin/python -m pytest
 ```
-
-Until Checkmate ships API keys, the login token from `POST /api/v1/auth/login` works in
-the API key field.
 
 ## License
 

@@ -14,7 +14,10 @@ from custom_components.checkmate.const import DOMAIN
 
 BASE_URL = "https://checkmate.example.com"
 API = f"{BASE_URL}/api/v1"
-API_KEY = "test-api-key"
+STATUS = f"{API}/monitors/team/status"
+CURRENT = f"{API}/api-keys/current"
+API_KEY = "ckm_AAAAAAAAAAAA_secret"
+TEAM_ID = "65f1c2a4d8b9e01234567890"
 
 
 @pytest.fixture(autouse=True)
@@ -28,48 +31,36 @@ def monitor(
     *,
     status: str = "up",
     type_: str = "http",
-    checks: list[dict[str, Any]] | None = None,
+    **stats: Any,
 ) -> dict[str, Any]:
-    """A monitor as /monitors/team returns it (only the fields we read)."""
-    return {
-        "id": monitor_id,
-        "name": name,
-        "type": type_,
-        "url": f"https://{name.lower().replace(' ', '-')}.example.com",
-        "status": status,
-        "isActive": status != "paused",
-        "recentChecks": checks if checks is not None else [],
-    }
+    """A monitor as /monitors/team/status returns it."""
+    return {"id": monitor_id, "name": name, "type": type_, "status": status, **stats}
 
 
 MONITORS = [
     monitor(
         "m1",
         "Home page",
-        checks=[
-            {"status": True, "responseTime": 250, "createdAt": "2026-12-02T10:00:00.000Z"},
-            {"status": True, "responseTime": 120, "createdAt": "2026-12-02T10:01:00.000Z"},
-        ],
+        uptimePercentage=0.99876,
+        avgResponseTime=180.5,
+        lastResponseTime=120,
+        lastCheckTimestamp=1796333992428,
     ),
+    # A failed check is recorded as 0 ms.
     monitor(
         "m2",
         "NAS",
         status="down",
         type_="ping",
-        checks=[{"status": False, "responseTime": 0, "createdAt": "2026-12-02T10:01:00.000Z"}],
+        uptimePercentage=0.5,
+        lastResponseTime=0,
+        lastCheckTimestamp=1796333992428,
     ),
+    # Never checked: the stats fields are missing.
     monitor("m3", "Backups", status="paused"),
 ]
 
-WITH_CHECKS = {
-    "summary": None,
-    "count": 3,
-    "monitors": [
-        {"id": "m1", "uptimePercentage": 0.99876},
-        {"id": "m2", "uptimePercentage": 0.5},
-        {"id": "m3"},
-    ],
-}
+KEY_INFO = {"version": "4.2.0", "teamId": TEAM_ID, "name": "Home Assistant", "scopes": ["*:read"]}
 
 
 def envelope(data: Any) -> dict[str, Any]:
@@ -77,14 +68,10 @@ def envelope(data: Any) -> dict[str, Any]:
     return {"success": True, "msg": "ok", "data": data}
 
 
-def mock_api(aioclient_mock, monitors=None, with_checks=None) -> None:
-    """Register both endpoints the client calls."""
-    aioclient_mock.get(f"{API}/monitors/team", json=envelope(monitors or MONITORS))
-    aioclient_mock.get(
-        f"{API}/monitors/team/with-checks",
-        params={"page": 0, "rowsPerPage": 100},
-        json=envelope(with_checks or WITH_CHECKS),
-    )
+def mock_api(aioclient_mock, monitors=None, key_info=None) -> None:
+    """Register both endpoints the integration calls."""
+    aioclient_mock.get(STATUS, json=envelope(MONITORS if monitors is None else monitors))
+    aioclient_mock.get(CURRENT, json=envelope(key_info or KEY_INFO))
 
 
 @pytest.fixture
@@ -93,7 +80,7 @@ def config_entry() -> MockConfigEntry:
     return MockConfigEntry(
         domain=DOMAIN,
         title="checkmate.example.com",
-        unique_id=BASE_URL,
+        unique_id=TEAM_ID,
         data={CONF_URL: BASE_URL, CONF_API_KEY: API_KEY, CONF_VERIFY_SSL: True},
     )
 
